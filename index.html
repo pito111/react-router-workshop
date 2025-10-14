@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+
+    <title>React Router Workshop</title>
+
+    <meta name="description" content="OpenSlava 2025 React Routers Hands-on Lab" />
+    <meta name="author" content="github.com/pavestru" />
+
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <link rel="stylesheet" href="dist/reset.css" />
+    <link rel="stylesheet" href="dist/reveal.css" />
+    <link rel="stylesheet" href="dist/theme/black.css" id="theme" />
+
+    <!-- Theme used for syntax highlighting of code -->
+    <link rel="stylesheet" href="plugin/highlight/monokai.css" />
+  </head>
+
+  <body>
+    <div class="reveal">
+      <!-- Any section element inside of this container is displayed as a slide -->
+      <div class="slides">
+        <!-- ----------------------------------------------------- -->
+        <!-- Intro -->
+
+        <section data-background-color="#212121">
+          <img src="images/dead_remix.png" height="auto" width="500" />
+          <h1>Workshop</h1>
+          Find this presentation at
+          <!-- @TODO test link -->
+          <a href="https://pavestru.github.io/react-router-workshop" target="_blank">
+            https://pavestru.github.io/react-router-workshop
+          </a>
+        </section>
+        <section data-background-color="#212121">
+          <img src="images/react-router-logo.webp" height="auto" width="500" />
+          <h2>Workshop</h2>
+          <br />
+          Find this presentation at
+          <!-- @TODO test link -->
+          <a href="https://pavestru.github.io/react-router-workshop" target="_blank">
+            https://pavestru.github.io/react-router-workshop
+          </a>
+        </section>
+        <section>
+          <h2>Your trainers</h2>
+          <p>Pavel Struhár</p>
+          <p>Peter Macko</p>
+        </section>
+        <section>
+          <h2>Objective</h2>
+          <p>Learn how to build a simple full-stack application using <s>Remix</s> React Router 7.</p>
+        </section>
+        <section>
+          <!-- @TODO: improve readability - theme? -->
+          <h2>What we'll build</h2>
+          <p>URL shortener application with dashboard UI</p>
+        </section>
+        <section>
+          <h2>Application requirements</h2>
+          <ul>
+            <li class="fragment">
+              Authenticated users can create, update, delete, list shortened
+              URLs via dashboard.
+            </li>
+            <li class="fragment">
+              Everyone can access the shortened URL and be redirected to a
+              destination (long URL).
+            </li>
+          </ul>
+        </section>
+        <section>
+          <h2>Example</h2>
+          <p>
+              <a href="https://dbox.sk/workshop" target="_blank">
+                https://dbox.sk/<strong>workshop</strong>
+              </a>
+            </p>
+            <p>
+              points to
+            </p>
+              <a
+                href="https://github.com/pavestru/react-router-workshop"
+                target="_blank"
+              >
+                https://github.com/pavestru/react-router-workshop
+              </a>
+          </p>
+        </section>
+        <section>
+          <h1>Demo</h1>
+          <!-- @TODO deploy new demo -->
+          <p>
+            <a href="https://dbox.sk" target="_blank"
+              >https://dbox.sk</a
+            >
+          </p>
+        </section>
+        <section>
+          <h2>Agenda</h2>
+          <!-- @TODO: think about the times -->
+          <ul>
+            <li>12:00 - Introduction</li>
+            <li>12:20 - Lab 1: App scaffolding</li>
+            <li>12:40 - Lab 2: Data fetching</li>
+            <li>13:00 - Lab 3: Forms</li>
+            <li>13:30 - Lab 4: Database</li>
+            <li>13:50 - Lab 5: Authentication</li>
+            <li>14:20 - Wrap-up</li>
+            <li>Bonus: Deployment to Cloudflare</li>
+          </ul>
+        </section>
+
+        <!-- ----------------------------------------------------- -->
+        <!-- Module 1 -->
+
+        <section>
+          <h2>Prerequisites</h2>
+          <p>Node.js version >20.x</p>
+          <p>(npm - part of Node.js)</p>
+        </section>
+
+        <section data-markdown="" data-background-color="#212121" data-separator-notes="^Note:">
+          <textarea data-template>
+## Introduction to
+<img src="images/dead_remix.png" height="auto" width="500" />
+---
+## Introduction to
+<img src="images/react-router-logo.webp" height="auto" width="500" />
+---
+<img src="images/remix-react-router-spider-man.png" height="auto" width="800" />
+---
+### What is/was Remix?
+
+(Remix is now merged with React Router 7)
+
+- A full-stack framework for React
+	- by the authors of React Router
+  - Server rendering **first**
+  - Data fetching
+  - Routing
+  - Form handling
+  - etc.
+---
+
+## Remix = React Router in Framework mode
+
+https://reactrouter.com/start/modes
+
+---
+### Why Remix / React Router?
+
+OpenAI to rewrote chatGPT.com from Next.js to Remix.
+
+- Better performance
+- Better developer experience
+- Better SEO
+- <a href="https://remix.run" target="_blank">https://remix.run</a>
+---
+But let's start with React first
+### React component
+
+```
+const Component = ({ name }) => {
+	return <h1>Hello, {name}!</h1>;
+}
+```
+---
+### Route module
+
+https://dbox.sk/users/:userId
+
+`/app/routes/user.tsx`
+
+``` [1-10|1-4|5-10]
+export const loader = async ({ params }) => {
+	const fullName = getFullName(params.userId)
+	return { fullName };
+};
+
+export default const Component = ({ loaderData }) => {
+	const { fullName } = loaderData;
+	return <h1>Hello, {fullName}!</h1>;
+}
+```
+
+Note:
+- basic building block of React Router
+- consists of
+  - UI component
+  - optional data loader
+  - other
+
+  </textarea>
+</section>
+<section data-markdown="" data-transition="none">
+  <textarea data-template>
+### routes.ts
+
+```js
+export default [
+  index("routes/home.tsx"),
+  route("dashboard", "routes/dashboard/dashboard.tsx", [
+    index("routes/dashboard/index.tsx"),
+    route("new-url", "routes/dashboard/newUrl.tsx"),
+    route("edit-url/:urlId", "routes/dashboard/editUrl.tsx"),
+  ]),
+  route("*", "routes/short.tsx"),
+];
+
+```
+
+<a href="https://reactrouter.com/start/framework/routing" target="_blank">Routing Documentation</a>
+---
+### routes.ts
+
+https://dbox.sk/
+
+```js [2]
+export default [
+  index("routes/home.tsx"),
+  route("dashboard", "routes/dashboard/dashboard.tsx", [
+    index("routes/dashboard/index.tsx"),
+    route("new-url", "routes/dashboard/newUrl.tsx"),
+    route("edit-url/:urlId", "routes/dashboard/editUrl.tsx"),
+  ]),
+  route("*", "routes/short.tsx"),
+];
+
+```
+---
+### routes.ts
+
+https://dbox.sk/dashboard
+
+```js [3-4]
+export default [
+  index("routes/home.tsx"),
+  route("dashboard", "routes/dashboard/dashboard.tsx", [
+    index("routes/dashboard/index.tsx"),
+    route("new-url", "routes/dashboard/newUrl.tsx"),
+    route("edit-url/:urlId", "routes/dashboard/editUrl.tsx"),
+  ]),
+  route("*", "routes/short.tsx"),
+];
+
+```
+---
+### routes.ts
+
+https://dbox.sk/dashboard/new-url
+
+```js [5]
+export default [
+  index("routes/home.tsx"),
+  route("dashboard", "routes/dashboard/dashboard.tsx", [
+    index("routes/dashboard/index.tsx"),
+    route("new-url", "routes/dashboard/newUrl.tsx"),
+    route("edit-url/:urlId", "routes/dashboard/editUrl.tsx"),
+  ]),
+  route("*", "routes/short.tsx"),
+];
+
+```
+---
+### routes.ts
+
+https://dbox.sk/dashboard/edit-url/123
+
+```js [6]
+export default [
+  index("routes/home.tsx"),
+  route("dashboard", "routes/dashboard/dashboard.tsx", [
+    index("routes/dashboard/index.tsx"),
+    route("new-url", "routes/dashboard/newUrl.tsx"),
+    route("edit-url/:urlId", "routes/dashboard/editUrl.tsx"),
+  ]),
+  route("*", "routes/short.tsx"),
+];
+
+```
+---
+### routes.ts
+
+https://dbox.sk/something-short
+
+```js [8]
+export default [
+  index("routes/home.tsx"),
+  route("dashboard", "routes/dashboard/dashboard.tsx", [
+    index("routes/dashboard/index.tsx"),
+    route("new-url", "routes/dashboard/newUrl.tsx"),
+    route("edit-url/:urlId", "routes/dashboard/editUrl.tsx"),
+  ]),
+  route("*", "routes/short.tsx"),
+];
+
+```
+  </textarea>
+</section>
+<section data-markdown="">
+  <textarea data-template>
+### Route UI nesting
+
+```js
+...
+route("dashboard", "routes/dashboard/dashboard.tsx", [
+  route("edit-url/:urlId", "routes/dashboard/editUrl.tsx"),
+...
+```
+
+Use `<Outlet />` to render nested routes:
+
+```js [5]
+export default const Dashboard = () => {
+  return (
+    <div>
+      <h1>Dashboard</h1>
+      <Outlet /> {/* renders dashboard/editUrl.tsx */}
+    </div>
+  );
+}
+```
+
+---
+### File conventions
+- Routes - app/routes.ts
+- Root Layout - app/root.tsx
+- Client modules - *.client.ts
+- Server modules - *.server.ts
+---
+
+### All labs and hints
+
+<a href="https://github.com/pavestru/react-router-workshop" target="_blank">https://github.com/pavestru/react-router-workshop</a>
+
+  </textarea>
+</section>
+<section data-markdown="">
+  <textarea data-template>
+# Lab 1: Warm-up
+
+Go to <a href="https://github.com/pavestru/react-router-workshop/blob/main/labs/lab_1.md" target="_blank">Lab 1 assignment</a>
+---
+## Lab 1
+## Showcase
+
+            </textarea>
+          </section>
+
+<!-- Module 2 -->
+
+		<section data-markdown="" data-background-color="#212121">
+			<textarea data-template>
+### 2. Data Fetching
+---
+### Loader
+```tsx [3-9]
+import type { Route } from "./+types/user";
+
+export const loader = async ({ params }: Route.LoaderArgs) => {
+	const fullName = getFullName(params.userId)
+	return { fullName };
+};
+
+export default const Component = ({ loaderData }: Route.ComponentProps) => {
+	const { fullName } = loaderData;
+	return <h1>Hello, {fullName}!</h1>;
+}
+```
+---
+### TypeScript
+`/app/routes/user.tsx`
+
+```tsx [|1|3,8]
+import type { Route } from "./+types/user";
+
+export const loader = async ({ params }: Route.LoaderArgs) => {
+	const fullName = getFullName(params.userId)
+	return { fullName };
+};
+
+export default const Component = ({ loaderData }: Route.ComponentProps) => {
+	const { fullName } = loaderData;
+	return <h1>Hello, {fullName}!</h1>;
+}
+```
+
+---
+## Mocked database
+### (for now)
+
+- mock DB layer provided in services/db.server.ts
+- return hard-coded JS objects
+
+```js
+{
+  shortUrl: "rr",
+  url: "https://reactrouter.com",
+}
+```
+</textarea>
+		  </section>
+
+		  <section data-markdown="">
+			<textarea data-template>
+### Lab 2: Data fetching
+
+Go to <a href="https://github.com/pavestru/react-router-workshop/blob/main/labs/lab_2.md" target="_blank">Lab 2 assignment</a>
+
+How it could look like:
+
+<!-- @TODO update image -->
+
+<img src="images/lab-3-result.png" />
+			</textarea>
+		  </section>
+
+<!-- ----------------------------------------------------- -->
+<!-- Module 3 -->
+
+		<section data-markdown="" data-background-color="#212121">
+			<textarea data-template>
+# 3. Forms
+---
+## Forms
+
+- submits data to actions via fetch
+- prevents the default browser behaviour
+
+```jsx [|7-9|1|3]
+import { Form } from "react-router";
+
+export const action = async () => {...};
+
+export default const Component = ()=> {
+	return (
+	<Form method="post">
+		{/* existing elements */}
+	</Form>
+	)
+}
+---
+## Route Action
+
+```tsx [|4|6-9]
+export async function action({
+	request,
+}: Route.ActionArgs) {
+	const formData = await request.formData();
+
+	await dbAddItem({
+	  name: formData.get("name"),
+	  description: formData.get("description"),
+	});
+}
+```
+
+---
+### fetcher.Form
+
+API for optimistic updates that don't trigger navigation.
+
+```jsx
+import { useFetcher } from "react-router";
+
+export default function Component() {
+	const fetcher = useFetcher();
+	return (
+      <fetcher.Form method="post">
+        <input type="text" name="email" />
+        <input type="text" name="displayName" />
+        <button type="submit">Submit</button>
+      </fetcher.Form>
+	);
+}
+```
+			</textarea>
+		  </section>
+
+		  <section data-markdown="">
+			<textarea data-template>
+### Lab 3: Form
+
+Go to <a href="https://github.com/pavestru/react-router-workshop/blob/main/labs/lab_3.md" target="_blank">Lab 3 assignment</a>
+
+How it could look like:
+
+<!-- Update image -->
+<img src="images/lab-4-result.png" />
+
+        </textarea>
+		  </section>
+
+<!-- ----------------------------------------------------- -->
+
+<section data-markdown="" data-background-color="#212121">
+  <textarea data-template>
+## 4.
+### Database
+
+---
+
+## Database
+- SQLite database
+- Drizzle ORM
+  - Type-safe ORM and query builder
+- Drizzle Kit
+  - Migrations and database management CLI
+---
+### Database schema
+```ts
+import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core"
+
+export const urls = sqliteTable("urls", {
+  id: integer("id").primaryKey(),
+  shortUrl: text("shortUrl").notNull().unique(),
+  url: text("url").notNull(),
+})
+```
+---
+### Migrations
+- generate SQL migration file:
+  ```bash
+  drizzle-kit generate
+  ```
+- apply migration to the database:
+  ```bash
+  drizzle-kit migrate
+  ```
+---
+### Lab 4: Database
+
+Go to <a href="https://github.com/pavestru/react-router-workshop/blob/main/labs/lab_4.md" target="_blank">Lab 4 assignment</a>
+
+
+  </textarea>
+</section>
+
+<!-- ----------------------------------------------------- -->
+
+        <section data-markdown="" data-background-color="#212121">
+          <textarea data-template>
+## 5.
+### Authentication
+---
+### [Better Auth](https://www.better-auth.com/)
+
+- just a library
+- use your own database
+- integrates with
+  - SQLite
+  - Drizzle
+  - Remix / React Router
+
+			</textarea>
+        </section>
+
+		<section data-markdown="">
+			<textarea data-template>
+### Lab 5: Authentication
+
+Go to <a href="https://github.com/pavestru/react-router-workshop/blob/main/labs/lab_5.md" target="_blank">Lab 5 assignment</a>
+
+
+---
+
+## Deployment
+
+- Docker
+- Cloudflare
+- Fly.io
+- ...
+
+---
+
+## Cloudflare
+
+- wrangler cli + wrangler.json
+- Platform specific code
+
+```ts
+export const loader = async ({ request, context }: Route.LoaderArgs) => {
+  await requireUserAuthenticated(context.cloudflare.env, request);
+  //...
+  const urls = await getUrls(context.cloudflare.env);
+```
+---
+## Bonus lab
+
+Go to <a href="https://github.com/pavestru/react-router-workshop/blob/main/labs/lab_bonus.md" target="_blank">Bonus Lab</a>
+
+</textarea>
+		  </section>
+
+        <!-- ----------------------------------------------------- -->
+        <!-- Wrap up -->
+
+		<section data-markdown="" data-background-color="#212121">
+			<textarea data-template>
+# Wrap Up
+---
+
+## Final code
+
+https://github.com/pavestru/react-router-app
+
+---
+## Application features missing
+
+- Runtime data validation (Zod)
+- **Analytics**
+- User management
+  - Admin account
+  - E-mail verification
+  - Social login
+- ...
+---
+## Remix Stacks Rock!
+
+- <a href="https://remix.run/docs/en/main/guides/templates#stacks" target="_blank">Remix Stacks</a>
+- <a href="https://github.com/remix-run/react-router-templates" target="_blank">React Router Templates</a>
+---
+## Remix - The bad and ugly
+
+- Not suitable for single-page-apps (yet?)
+
+---
+## React Router
+
+- ~Not suitable for single-page-apps (yet?)~
+  - SPA mode
+  ```
+  { ssr: false }
+  ```
+
+---
+## New features
+
+- Streaming
+- React Server Components (experimental)
+- Middlewares (experimental)
+- ...
+
+---
+## Competition
+- Next.js
+- TanStack Start
+- Solid Start
+- SvelteKit
+- jQuery ;-)
+
+---
+<img src="images/dead_remix.png" height="auto" width="500" />
+
+Remix is dead...
+
+... or is it?
+
+[Remix 3 introduced](https://remix.run/jam/2025)
+---
+### Until next time...
+
+<img src="images/react-router-logo.webp" height="auto" width="500" />
+
+Long live React Router!
+		  	</textarea>
+		  </section>
+      </div>
+    </div>
+
+    <script src="dist/reveal.js"></script>
+    <script src="plugin/zoom/zoom.js"></script>
+    <script src="plugin/notes/notes.js"></script>
+    <script src="plugin/search/search.js"></script>
+    <script src="plugin/markdown/markdown.js"></script>
+    <script src="plugin/highlight/highlight.js"></script>
+    <script>
+      // Also available as an ES module, see:
+      // https://revealjs.com/initialization/
+      Reveal.initialize({
+        controls: true,
+        progress: true,
+        center: true,
+        hash: true,
+
+        // Learn about plugins: https://revealjs.com/plugins/
+        plugins: [
+          RevealZoom,
+          RevealNotes,
+          RevealSearch,
+          RevealMarkdown,
+          RevealHighlight,
+        ],
+      });
+    </script>
+  </body>
+</html>
