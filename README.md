@@ -20,3 +20,5 @@ https://github.com/pavestru/react-router-workshop-prep
 Solution with deployment to Cloudflare is in `cloudflare` branch of the repository:
 
 https://github.com/pavestru/react-router-app/tree/cloudflare
+
+For instructions how to create a database on Cloudflare and hot to deploy, see [Bonus Lab: Deployment](labs/lab_bonus.md)
