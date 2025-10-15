@@ -10,3 +10,13 @@ You can find here all resources for the workshop.
   - [Lab 4: Database](labs/lab_4.md)
   - [Lab 5: Authentication](labs/lab_5.md)
   - [Bonus Lab: Deployment](labs/lab_bonus.md)
+
+## Final solution
+The solution for these labs can be accessed in this repository:
+
+https://github.com/pavestru/react-router-workshop-prep
+
+## Solution with Deployment to Cloudflare
+Solution with deployment to Cloudflare is in `cloudflare` branch of the repository:
+
+https://github.com/pavestru/react-router-app/tree/cloudflare
