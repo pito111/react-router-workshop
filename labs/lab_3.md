@@ -11,3 +11,5 @@
 - Create a mock `createUrl(...)` method to save the record.
 - Implement form submission and save data via `action(...)` method.
 - Implement delete functionality. Add delete button next to each URL item. Use [fetcher API](https://remix.run/docs/en/main/hooks/use-fetcher).
+
+## Go to [Hints](hints/lab_3_hints.md)
